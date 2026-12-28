@@ -43,6 +43,7 @@ export const api = {
   registerStudent: (payload: {
     full_name: string;
     student_class: '11th' | '12th';
+    student_exam: 'JEE' | 'NEET';
     username: string;
     password: string;
   }) =>

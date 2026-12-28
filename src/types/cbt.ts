@@ -34,6 +34,7 @@ export interface Profile {
   username: string;
   full_name: string;
   student_class: StudentClass;
+  student_exam?: ExamType | 'Admin';
   role: UserRole;
   created_at: string;
 }

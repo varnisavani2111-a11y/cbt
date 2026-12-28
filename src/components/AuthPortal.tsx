@@ -22,6 +22,7 @@ export const AuthPortal: React.FC<AuthPortalProps> = ({ onAuthenticated }) => {
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [fullName, setFullName] = useState('');
   const [studentClass, setStudentClass] = useState<'11th' | '12th'>('11th');
+  const [studentExam, setStudentExam] = useState<'JEE' | 'NEET'>('JEE');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
 
@@ -47,6 +48,7 @@ export const AuthPortal: React.FC<AuthPortalProps> = ({ onAuthenticated }) => {
         const res = await api.registerStudent({
           full_name: fullName.trim(),
           student_class: studentClass,
+          student_exam: studentExam,
           username: cleanUser,
           password,
         });
@@ -171,6 +173,30 @@ export const AuthPortal: React.FC<AuthPortalProps> = ({ onAuthenticated }) => {
                         }`}
                       >
                         Class {cls}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+                    Exam Stream
+                  </label>
+                  <div className="grid grid-cols-2 gap-3">
+                    {(['JEE', 'NEET'] as const).map((ex) => (
+                      <button
+                        key={ex}
+                        type="button"
+                        onClick={() => setStudentExam(ex)}
+                        className={`py-2.5 px-4 rounded-xl border text-sm font-semibold transition-all ${
+                          studentExam === ex
+                            ? ex === 'JEE'
+                              ? 'border-indigo-600 bg-indigo-50 text-indigo-700 ring-2 ring-indigo-200'
+                              : 'border-emerald-600 bg-emerald-50 text-emerald-700 ring-2 ring-emerald-200'
+                            : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-50'
+                        }`}
+                      >
+                        {ex}
                       </button>
                     ))}
                   </div>

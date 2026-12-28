@@ -50,6 +50,7 @@ export default async function handler(req, res) {
         username: ADMIN_USERNAME,
         full_name: 'Administrator',
         student_class: 'Admin',
+        student_exam: 'Admin',
         role: 'admin',
         created_at: new Date().toISOString(),
       };
@@ -74,12 +75,16 @@ export default async function handler(req, res) {
     if (action === 'register') {
       const fullName = String(body.full_name || '').trim();
       const studentClass = String(body.student_class || '').trim();
+      const studentExam = String(body.student_exam || 'JEE').trim().toUpperCase();
 
       if (fullName.length < 2) {
         return sendJson(res, 400, { error: 'Please enter your full name.' });
       }
       if (studentClass !== '11th' && studentClass !== '12th') {
         return sendJson(res, 400, { error: 'Class must be 11th or 12th.' });
+      }
+      if (studentExam !== 'JEE' && studentExam !== 'NEET') {
+        return sendJson(res, 400, { error: 'Exam stream must be JEE or NEET.' });
       }
       if (password.length < 6) {
         return sendJson(res, 400, { error: 'Password must be at least 6 characters long.' });
@@ -96,6 +101,7 @@ export default async function handler(req, res) {
         username: rawUsername,
         full_name: fullName,
         student_class: studentClass,
+        student_exam: studentExam,
         role: 'student',
         password_hash: hashPassword(password),
         created_at: new Date().toISOString(),

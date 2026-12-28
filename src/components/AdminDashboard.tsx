@@ -108,7 +108,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         }
         return true;
       })
-      .sort((a, b) => Number(b.total_score) - Number(a.total_score) || a.time_taken_seconds - b.time_taken_seconds);
+      .sort((a, b) => {
+        const exA = a.student?.student_exam || a.test?.exam_type || 'ZZZ';
+        const exB = b.student?.student_exam || b.test?.exam_type || 'ZZZ';
+        if (examFilter === 'ALL' && exA !== exB) return exA.localeCompare(exB);
+        const clsA = a.student?.student_class || '';
+        const clsB = b.student?.student_class || '';
+        if (classFilter === 'ALL' && clsA !== clsB) return clsA.localeCompare(clsB);
+        return Number(b.total_score) - Number(a.total_score) || a.time_taken_seconds - b.time_taken_seconds;
+      });
   }, [attempts, examFilter, classFilter, testFilter, searchQuery]);
 
   const analytics = useMemo(() => {
@@ -423,9 +431,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           <td className="py-3.5 px-4">
                             <div className="font-bold text-slate-900">{a.student?.full_name || 'Student'}</div>
                             <div className="text-xs text-slate-500">@{a.student?.username}</div>
-                            <span className="inline-block mt-1 px-2 py-0.5 rounded bg-blue-50 text-blue-700 text-[11px] font-bold">
-                              Class {a.student?.student_class || '-'}
-                            </span>
+                            <div className="flex items-center gap-1 mt-1">
+                              <span className="inline-block px-2 py-0.5 rounded bg-blue-50 text-blue-700 text-[11px] font-bold">
+                                Class {a.student?.student_class || '-'}
+                              </span>
+                              {(a.student?.student_exam || a.test?.exam_type) && (
+                                <span
+                                  className={`inline-block px-2 py-0.5 rounded text-[11px] font-bold ${
+                                    (a.student?.student_exam || a.test?.exam_type) === 'JEE'
+                                      ? 'bg-indigo-100 text-indigo-800'
+                                      : 'bg-emerald-100 text-emerald-800'
+                                  }`}
+                                >
+                                  {a.student?.student_exam || a.test?.exam_type}
+                                </span>
+                              )}
+                            </div>
                           </td>
                           <td className="py-3.5 px-4">
                             <span

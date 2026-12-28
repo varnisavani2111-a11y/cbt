@@ -68,9 +68,12 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
   const liveTests = useMemo(
     () =>
       tests.filter(
-        (t) => t.is_live && (t.target_class === 'Both' || t.target_class === profile.student_class)
+        (t) =>
+          t.is_live &&
+          (t.target_class === 'Both' || t.target_class === profile.student_class) &&
+          (!profile.student_exam || profile.student_exam === 'Admin' || t.exam_type === profile.student_exam)
       ),
-    [tests, profile.student_class]
+    [tests, profile.student_class, profile.student_exam]
   );
 
   return (
@@ -86,6 +89,14 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               <p className="text-xs text-slate-500">
                 {profile.full_name} (@{profile.username}) •{' '}
                 <span className="font-semibold text-blue-700">Class {profile.student_class}</span>
+                {profile.student_exam && profile.student_exam !== 'Admin' && (
+                  <>
+                    {' '}&bull;{' '}
+                    <span className={`font-bold ${profile.student_exam === 'JEE' ? 'text-indigo-700' : 'text-emerald-700'}`}>
+                      {profile.student_exam}
+                    </span>
+                  </>
+                )}
               </p>
             </div>
           </div>

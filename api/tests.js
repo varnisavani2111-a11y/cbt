@@ -29,7 +29,9 @@ export default async function handler(req, res) {
 
       const visibleTests = tests.filter(
         (t) =>
-          (t.is_live && (t.target_class === 'Both' || t.target_class === user.student_class)) ||
+          (t.is_live &&
+            (t.target_class === 'Both' || t.target_class === user.student_class) &&
+            (!user.student_exam || user.student_exam === 'Admin' || t.exam_type === user.student_exam)) ||
           attemptedTestIds.has(t.id)
       );
 
