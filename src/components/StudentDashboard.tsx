@@ -85,7 +85,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               CBT
             </div>
             <div>
-              <h1 className="font-bold text-slate-900 text-sm sm:text-base leading-tight">ApexCBT Student Portal</h1>
+              <div className="flex flex-wrap items-center gap-2"><h1 className="font-bold text-slate-900 text-sm sm:text-base leading-tight">ApexCBT Student Portal</h1><span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-[11px] font-bold tracking-wide">Designed by Varni Savani</span></div>
               <p className="text-xs text-slate-500">
                 {profile.full_name} (@{profile.username}) •{' '}
                 <span className="font-semibold text-blue-700">Class {profile.student_class}</span>
