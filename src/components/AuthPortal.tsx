@@ -85,8 +85,7 @@ export const AuthPortal: React.FC<AuthPortalProps> = ({ onAuthenticated }) => {
               <h1 className="text-xl font-bold tracking-tight">
                 {isAdminPortal ? 'ApexCBT Admin Portal' : 'ApexCBT Student Portal'}
               </h1>
-              <div className="mt-1.5 inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/20 border border-white/30 text-[11px] font-bold tracking-wide text-white">Designed by Varni Savani</div>
-              <p className="text-xs text-blue-100 mt-1">
+              <p className="text-xs text-blue-100 mt-0.5">
                 {isAdminPortal
                   ? 'Single-Admin Test Upload & Result Analytics'
                   : 'JEE Main & NEET UG Computer-Based Testing'}

@@ -208,7 +208,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <div className="flex flex-wrap items-center gap-2"><h1 className="font-bold text-sm sm:text-base leading-tight">ApexCBT Single-Admin Portal</h1><span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/40 text-indigo-200 text-[11px] font-bold tracking-wide">Designed by Varni Savani</span></div>
+              <h1 className="font-bold text-sm sm:text-base leading-tight">ApexCBT Single-Admin Portal</h1>
               <p className="text-xs text-slate-400">Signed in as @{profile.username}</p>
             </div>
           </div>
