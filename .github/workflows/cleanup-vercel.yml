@@ -1,0 +1,22 @@
+name: Clean Old Vercel Deployments
+on:
+  push:
+    branches: [main]
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          PROJECTS: "${{ secrets.VERCEL_PROJECT_STUDENT }} ${{ secrets.VERCEL_PROJECT_ADMIN }}"
+        run: |
+          sleep 60
+          for PID in $PROJECTS; do
+            [ -z "$PID" ] && continue
+            curl -s -H "Authorization: Bearer $VERCEL_TOKEN" \
+              "https://api.vercel.com/v6/deployments?projectId=$PID&limit=100" \
+            | jq -r '.deployments[] | select(.state != "BUILDING" and .state != "QUEUED") | "\(.uid) \(.target // "preview") \(.state) \(.created)"' \
+            | sort -k4 -rn \
+            | awk '$2=="production" && $3=="READY" && !kept { kept=1; next } { print $1 }' \
+            | xargs -r -I{} curl -s -X DELETE -H "Authorization: Bearer $VERCEL_TOKEN" "https://api.vercel.com/v13/deployments/{}"
+          done
