@@ -652,7 +652,7 @@ export const CBTExamInterface: React.FC<CBTExamInterfaceProps> = ({
                   </button>
                 );
               })}
-            </div>)}
+            </div>
           </div>
 
           <div className="p-4 border-t border-slate-200 bg-white">

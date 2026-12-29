@@ -308,7 +308,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         {ex === 'ALL' ? 'All Exams' : ex}
                       </button>
                     ))}
-                  </div>)}
+                  </div>
 
                   <div className="inline-flex rounded-xl bg-slate-100 p-1">
                     {(['ALL', '11th', '12th'] as const).map((cls) => (
@@ -323,7 +323,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         {cls === 'ALL' ? 'All Classes' : `Class ${cls}`}
                       </button>
                     ))}
-                  </div>)}
+                  </div>
 
                   <select
                     value={testFilter}
