@@ -165,11 +165,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setUploadSuccess(null);
 
     try {
-      const payload = validation.data;
-      await api.publishTest(payload);
-      setUploadSuccess(
-        `Published "${payload.title}" (${payload.exam_type} • Class ${payload.target_class} • ${payload.questions.length} Questions) live for students!`
-      );
+      const toPublish = validation.tests && validation.tests.length > 0 ? validation.tests : [validation.data];
+      for (const payload of toPublish) {
+        await api.publishTest(payload);
+      }
+      const summary = toPublish
+        .map((p) => `"${p.title}" (${p.exam_type} • ${p.questions.length} Qs)`)
+        .join(' & ');
+      setUploadSuccess(`Published ${toPublish.length} test(s): ${summary} live for students!`);
       setValidation(null);
       setFileName('');
       await loadAdminData();
@@ -618,7 +621,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm disabled:opacity-50"
                 >
                   {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <UploadCloud className="w-4 h-4" />}
-                  Publish Live Test to Students
+                  Publish {validation.tests && validation.tests.length > 1 ? `All ${validation.tests.length} Tests` : 'Live Test'} to Students
                 </button>
               </div>
             )}

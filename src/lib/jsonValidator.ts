@@ -3,6 +3,7 @@ import { ExamType, OptionKey, QuestionItem, TargetClass, UploadedTestJSON } from
 export interface ValidationResult {
   valid: boolean;
   data?: UploadedTestJSON;
+  tests?: UploadedTestJSON[];
   errors: string[];
   subjectCounts: Record<string, number>;
 }
@@ -27,11 +28,48 @@ export function validateTestJSON(rawText: string): ValidationResult {
     };
   }
 
-  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+  if (!parsed || typeof parsed !== 'object') {
     return {
       valid: false,
-      errors: ['Root JSON value must be an object containing title, exam_type, target_class, duration_minutes, and questions.'],
+      errors: ['Root JSON must be a test object or { "tests": [ ... ] } array of tests.'],
       subjectCounts,
+    };
+  }
+
+  const maybeMulti = Array.isArray(parsed)
+    ? parsed
+    : Array.isArray((parsed as Record<string, unknown>).tests)
+    ? ((parsed as Record<string, unknown>).tests as unknown[])
+    : null;
+
+  if (maybeMulti) {
+    if (maybeMulti.length === 0) {
+      return { valid: false, errors: ['"tests" array cannot be empty.'], subjectCounts };
+    }
+    const validTests: UploadedTestJSON[] = [];
+    const combinedErrors: string[] = [];
+    const combinedSubjects: Record<string, number> = {};
+    maybeMulti.forEach((entry, idx) => {
+      const res = validateTestJSON(JSON.stringify(entry));
+      if (!res.valid || !res.data) {
+        combinedErrors.push(...res.errors.map((e) => `Test #${idx + 1}: ${e}`));
+      } else {
+        validTests.push(res.data);
+        for (const [k, v] of Object.entries(res.subjectCounts)) {
+          const label = `${res.data.exam_type} ${k}`;
+          combinedSubjects[label] = (combinedSubjects[label] || 0) + v;
+        }
+      }
+    });
+    if (combinedErrors.length > 0) {
+      return { valid: false, errors: combinedErrors.slice(0, 15), subjectCounts: combinedSubjects };
+    }
+    return {
+      valid: true,
+      data: validTests[0],
+      tests: validTests,
+      errors: [],
+      subjectCounts: combinedSubjects,
     };
   }
 
@@ -193,16 +231,19 @@ export function validateTestJSON(rawText: string): ValidationResult {
     return { valid: false, errors: errors.slice(0, 15), subjectCounts };
   }
 
+  const singleTest: UploadedTestJSON = {
+    title,
+    exam_type: examType,
+    target_class: targetClass!,
+    duration_minutes: duration,
+    marking_scheme: markingScheme,
+    questions: normalizedQuestions,
+  };
+
   return {
     valid: true,
-    data: {
-      title,
-      exam_type: examType,
-      target_class: targetClass!,
-      duration_minutes: duration,
-      marking_scheme: markingScheme,
-      questions: normalizedQuestions,
-    },
+    data: singleTest,
+    tests: [singleTest],
     errors: [],
     subjectCounts,
   };
