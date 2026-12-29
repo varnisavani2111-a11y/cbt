@@ -7,6 +7,12 @@ import { StudentDashboard } from './components/StudentDashboard';
 import { AdminDashboard } from './components/AdminDashboard';
 import { CBTExamInterface } from './components/CBTExamInterface';
 
+const CreditFooter: React.FC = () => (
+  <footer className="py-3 text-center text-xs text-slate-400 bg-slate-50 border-t border-slate-200/70">
+    Designed by <span className="font-semibold text-slate-600">Varni Savani</span>
+  </footer>
+);
+
 export const App: React.FC = () => {
   const [initializing, setInitializing] = useState(true);
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -56,22 +62,32 @@ export const App: React.FC = () => {
 
   if (!profile) {
     return (
-      <AuthPortal
-        onAuthenticated={(user, persistent) => {
-          setProfile(user);
-          setStoragePersistent(persistent);
-        }}
-      />
+      <div className="min-h-screen flex flex-col">
+        <div className="flex-1">
+          <AuthPortal
+            onAuthenticated={(user, persistent) => {
+              setProfile(user);
+              setStoragePersistent(persistent);
+            }}
+          />
+        </div>
+        <CreditFooter />
+      </div>
     );
   }
 
   if (PORTAL_MODE === 'admin') {
     return (
-      <AdminDashboard
-        profile={profile}
-        storagePersistent={storagePersistent}
-        onLogout={handleLogout}
-      />
+      <div className="min-h-screen flex flex-col">
+        <div className="flex-1">
+          <AdminDashboard
+            profile={profile}
+            storagePersistent={storagePersistent}
+            onLogout={handleLogout}
+          />
+        </div>
+        <CreditFooter />
+      </div>
     );
   }
 
@@ -87,11 +103,16 @@ export const App: React.FC = () => {
   }
 
   return (
-    <StudentDashboard
-      profile={profile}
-      onStartTest={(t) => setActiveTest(t)}
-      onLogout={handleLogout}
-    />
+    <div className="min-h-screen flex flex-col">
+      <div className="flex-1">
+        <StudentDashboard
+          profile={profile}
+          onStartTest={(t) => setActiveTest(t)}
+          onLogout={handleLogout}
+        />
+      </div>
+      <CreditFooter />
+    </div>
   );
 };
 
