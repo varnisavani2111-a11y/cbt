@@ -144,13 +144,26 @@ export function validateTestJSON(rawText: string): ValidationResult {
       return;
     }
 
+    const rawOptionImages = (q.option_images as Record<string, unknown> | undefined) || {};
+    const optionImages: Partial<Record<OptionKey, string>> = {};
+    let hasAnyOptionImage = false;
+    for (const key of VALID_OPTIONS) {
+      const imgVal = rawOptionImages[key];
+      if (typeof imgVal === 'string' && imgVal.trim()) {
+        optionImages[key] = imgVal.trim();
+        hasAnyOptionImage = true;
+      }
+    }
+
     const cleanOptions: Record<OptionKey, string> = { A: '', B: '', C: '', D: '' };
     for (const key of VALID_OPTIONS) {
       const val = optionsObj[key];
-      if (typeof val !== 'string' || !val.trim()) {
-        errors.push(`${qLabel}: Option "${key}" is missing or empty.`);
-      } else {
+      if (typeof val === 'string' && val.trim()) {
         cleanOptions[key] = val.trim();
+      } else if (optionImages[key]) {
+        cleanOptions[key] = `Option (${key})`;
+      } else {
+        errors.push(`${qLabel}: Option "${key}" is missing or empty.`);
       }
     }
 
@@ -169,6 +182,7 @@ export function validateTestJSON(rawText: string): ValidationResult {
       type: 'mcq',
       question: questionText,
       options: cleanOptions,
+      ...(hasAnyOptionImage ? { option_images: optionImages } : {}),
       correct_option: (VALID_OPTIONS.includes(rawCorrect as OptionKey) ? rawCorrect : 'A') as OptionKey,
       explanation,
       ...(imageUrl ? { image_url: imageUrl } : {}),

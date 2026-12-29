@@ -17,6 +17,7 @@ export interface QuestionItem {
   type?: QuestionType;
   question: string;
   options?: Record<OptionKey, string>;
+  option_images?: Partial<Record<OptionKey, string>>;
   correct_option?: OptionKey;
   correct_answer?: string;
   tolerance?: number;
