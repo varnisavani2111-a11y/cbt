@@ -31,7 +31,7 @@ export default async function handler(req, res) {
         (t) =>
           (t.is_live &&
             (t.target_class === 'Both' || t.target_class === user.student_class) &&
-            (!user.student_exam || user.student_exam === 'Admin' || t.exam_type === user.student_exam)) ||
+            (['JEE','NEET'].includes(String(user.student_exam || '').trim().toUpperCase()) && String(t.exam_type || '').trim().toUpperCase() === String(user.student_exam || '').trim().toUpperCase())) ||
           attemptedTestIds.has(t.id)
       );
 

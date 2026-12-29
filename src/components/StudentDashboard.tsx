@@ -71,7 +71,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
         (t) =>
           t.is_live &&
           (t.target_class === 'Both' || t.target_class === profile.student_class) &&
-          (!profile.student_exam || profile.student_exam === 'Admin' || t.exam_type === profile.student_exam)
+          (['JEE','NEET'].includes(String(profile.student_exam || '').trim().toUpperCase()) && String(t.exam_type || '').trim().toUpperCase() === String(profile.student_exam || '').trim().toUpperCase())
       ),
     [tests, profile.student_class, profile.student_exam]
   );

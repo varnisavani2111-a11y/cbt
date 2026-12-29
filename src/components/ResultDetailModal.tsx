@@ -269,7 +269,7 @@ export const ResultDetailModal: React.FC<ResultDetailModalProps> = ({
                         return (
                           <div key={key} className={`px-3 py-2 rounded-lg border text-sm flex items-start gap-2 ${style}`}>
                             <span className="font-bold shrink-0">{key}.</span>
-                            <MathText text={q.options?.[key] ?? ''} />
+                            <div className="space-y-1.5 flex-1">{q.options?.[key] && <MathText text={q.options[key]} />}{q.option_images?.[key] && <img src={q.option_images[key]} alt={Option } className="max-h-32 rounded border border-slate-200 bg-white p-0.5" />}</div>
                           </div>
                         );
                       })}

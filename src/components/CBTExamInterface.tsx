@@ -537,7 +537,7 @@ export const CBTExamInterface: React.FC<CBTExamInterfaceProps> = ({
                       {key}
                     </span>
                     <div className="text-sm sm:text-base text-slate-800 pt-0.5">
-                      <MathText text={currentQuestion.options?.[key] ?? ''} />
+                      {currentQuestion.options?.[key] && <MathText text={currentQuestion.options[key]} />}{currentQuestion.option_images?.[key] && <img src={currentQuestion.option_images[key]} alt={Option } className="max-h-40 rounded-lg border border-slate-200 bg-white p-1 mt-1.5" />}
                     </div>
                   </button>
                 );
