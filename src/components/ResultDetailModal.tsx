@@ -10,7 +10,7 @@ import {
   Target,
 } from 'lucide-react';
 import { AttemptRecord, OptionKey, TestRecord } from '../types/cbt';
-import { formatDuration } from '../lib/scoring';
+import { formatDuration, isAnswerCorrect, isNumericalQuestion } from '../lib/scoring';
 import { MathText } from './MathText';
 
 interface ResultDetailModalProps {
@@ -41,9 +41,10 @@ export const ResultDetailModal: React.FC<ResultDetailModalProps> = ({
   const filteredQuestions = useMemo(() => {
     return test.questions.filter((q) => {
       if (selectedSubject !== 'ALL' && q.subject !== selectedSubject) return false;
-      const chosen = attempt.answers?.[String(q.id)] ?? null;
-      if (filter === 'correct') return chosen === q.correct_option;
-      if (filter === 'incorrect') return chosen !== null && chosen !== q.correct_option;
+      const raw = attempt.answers?.[String(q.id)] ?? null;
+      const chosen = raw !== null && String(raw).trim() !== '' ? String(raw).trim() : null;
+      if (filter === 'correct') return isAnswerCorrect(q, chosen);
+      if (filter === 'incorrect') return chosen !== null && !isAnswerCorrect(q, chosen);
       if (filter === 'unattempted') return chosen === null;
       return true;
     });
@@ -212,8 +213,9 @@ export const ResultDetailModal: React.FC<ResultDetailModalProps> = ({
 
             <div className="space-y-4">
               {filteredQuestions.map((q) => {
-                const chosen = (attempt.answers?.[String(q.id)] ?? null) as OptionKey | null;
-                const isCorrect = chosen === q.correct_option;
+                const raw = attempt.answers?.[String(q.id)] ?? null;
+                const chosen = raw !== null && String(raw).trim() !== '' ? String(raw).trim() : null;
+                const isCorrect = isAnswerCorrect(q, chosen);
                 const isUnattempted = chosen === null;
 
                 return (
@@ -252,7 +254,7 @@ export const ResultDetailModal: React.FC<ResultDetailModalProps> = ({
                       />
                     )}
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {isNumericalQuestion(q) ? (<div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm"><div className={`px-3 py-2 rounded-lg border ${isUnattempted ? "bg-white border-slate-200 text-slate-500" : isCorrect ? "bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold" : "bg-red-50 border-red-400 text-red-900 font-semibold"}`}><span className="font-bold">Your Answer: </span>{chosen ?? "Unattempted"}</div><div className="px-3 py-2 rounded-lg border bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold"><span className="font-bold">Correct Answer: </span>{q.correct_answer}{typeof q.tolerance === "number" && q.tolerance > 0 ? ` (±${q.tolerance})` : ""}</div></div>) : (<div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {(['A', 'B', 'C', 'D'] as OptionKey[]).map((key) => {
                         const isRightOpt = key === q.correct_option;
                         const isUserOpt = key === chosen;
@@ -267,11 +269,11 @@ export const ResultDetailModal: React.FC<ResultDetailModalProps> = ({
                         return (
                           <div key={key} className={`px-3 py-2 rounded-lg border text-sm flex items-start gap-2 ${style}`}>
                             <span className="font-bold shrink-0">{key}.</span>
-                            <MathText text={q.options[key]} />
+                            <MathText text={q.options?.[key] ?? ''} />
                           </div>
                         );
                       })}
-                    </div>
+                    </div>)}
 
                     {q.explanation && (
                       <div className="mt-3 p-3 rounded-lg bg-blue-50/70 border border-blue-100 text-xs text-slate-800">

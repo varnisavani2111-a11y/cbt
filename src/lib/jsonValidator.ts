@@ -100,9 +100,47 @@ export function validateTestJSON(rawText: string): ValidationResult {
       errors.push(`${qLabel}: Missing or empty "question" text.`);
     }
 
+    const explanation = typeof q.explanation === 'string' ? q.explanation.trim() : '';
+    const imageUrl = typeof q.image_url === 'string' && q.image_url.trim() ? q.image_url.trim() : undefined;
+    const rawType = typeof q.type === 'string' ? q.type.trim().toLowerCase() : '';
+    const isNumerical =
+      rawType === 'numerical' ||
+      (!q.options && q.correct_answer !== undefined && q.correct_answer !== null);
+
+    if (isNumerical) {
+      const numStr = q.correct_answer !== undefined && q.correct_answer !== null ? String(q.correct_answer).trim() : '';
+      const numVal = Number(numStr);
+      if (!numStr || !Number.isFinite(numVal)) {
+        errors.push(`${qLabel}: Numerical question needs a valid numeric "correct_answer" (e.g. "42" or 2.5).`);
+      }
+      let tolerance: number | undefined;
+      if (q.tolerance !== undefined && q.tolerance !== null && q.tolerance !== '') {
+        const tolVal = Number(q.tolerance);
+        if (!Number.isFinite(tolVal) || tolVal < 0) {
+          errors.push(`${qLabel}: "tolerance" must be a non-negative number (e.g. 0.01).`);
+        } else {
+          tolerance = tolVal;
+        }
+      }
+      if (subject) {
+        subjectCounts[subject] = (subjectCounts[subject] || 0) + 1;
+      }
+      normalizedQuestions.push({
+        id: Number.isInteger(id) && id > 0 ? id : index + 1,
+        subject,
+        type: 'numerical',
+        question: questionText,
+        correct_answer: numStr,
+        ...(tolerance !== undefined ? { tolerance } : {}),
+        explanation,
+        ...(imageUrl ? { image_url: imageUrl } : {}),
+      });
+      return;
+    }
+
     const optionsObj = q.options as Record<string, unknown> | undefined;
     if (!optionsObj || typeof optionsObj !== 'object' || Array.isArray(optionsObj)) {
-      errors.push(`${qLabel}: Missing "options" object with keys A, B, C, D.`);
+      errors.push(`${qLabel}: Missing "options" object with keys A, B, C, D (or set "type": "numerical" with "correct_answer").`);
       return;
     }
 
@@ -121,9 +159,6 @@ export function validateTestJSON(rawText: string): ValidationResult {
       errors.push(`${qLabel}: Invalid "correct_option" ("${rawCorrect}"). Must be "A", "B", "C", or "D".`);
     }
 
-    const explanation = typeof q.explanation === 'string' ? q.explanation.trim() : '';
-    const imageUrl = typeof q.image_url === 'string' && q.image_url.trim() ? q.image_url.trim() : undefined;
-
     if (subject) {
       subjectCounts[subject] = (subjectCounts[subject] || 0) + 1;
     }
@@ -131,6 +166,7 @@ export function validateTestJSON(rawText: string): ValidationResult {
     normalizedQuestions.push({
       id: Number.isInteger(id) && id > 0 ? id : index + 1,
       subject,
+      type: 'mcq',
       question: questionText,
       options: cleanOptions,
       correct_option: (VALID_OPTIONS.includes(rawCorrect as OptionKey) ? rawCorrect : 'A') as OptionKey,

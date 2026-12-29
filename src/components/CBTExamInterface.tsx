@@ -11,7 +11,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import { OptionKey, Profile, QuestionStatus, TestRecord } from '../types/cbt';
-import { computeExamScore, formatDuration } from '../lib/scoring';
+import { computeExamScore, formatDuration, isNumericalQuestion } from '../lib/scoring';
 import { api } from '../lib/api';
 import { MathText } from './MathText';
 
@@ -40,10 +40,10 @@ export const CBTExamInterface: React.FC<CBTExamInterfaceProps> = ({
   const [activeSubject, setActiveSubject] = useState<string>(subjects[0] || '');
   const [currentIndex, setCurrentIndex] = useState<number>(0);
 
-  const [answers, setAnswers] = useState<Record<string, OptionKey | null>>({});
+  const [answers, setAnswers] = useState<Record<string, string | null>>({});
   const [visited, setVisited] = useState<Record<string, boolean>>({});
   const [marked, setMarked] = useState<Record<string, boolean>>({});
-  const [selectedOption, setSelectedOption] = useState<OptionKey | null>(null);
+  const [selectedOption, setSelectedOption] = useState<string | null>(null);
 
   const totalSeconds = test.duration_minutes * 60;
   const [secondsLeft, setSecondsLeft] = useState<number>(totalSeconds);
@@ -215,7 +215,7 @@ export const CBTExamInterface: React.FC<CBTExamInterfaceProps> = ({
   const getQuestionStatus = (qId: number): QuestionStatus => {
     const key = String(qId);
     const isVisited = Boolean(visited[key]);
-    const hasAns = Boolean(answers[key]);
+    const val = answers[key]; const hasAns = val !== null && val !== undefined && String(val).trim() !== '';
     const isMarked = Boolean(marked[key]);
 
     if (!isVisited) return 'not_visited';
@@ -247,14 +247,14 @@ export const CBTExamInterface: React.FC<CBTExamInterfaceProps> = ({
 
   const handleSaveAndNext = () => {
     const key = String(currentQuestion.id);
-    setAnswers((prev) => ({ ...prev, [key]: selectedOption }));
+    const cleaned = selectedOption !== null && selectedOption.trim() !== '' ? selectedOption.trim() : null; setAnswers((prev) => ({ ...prev, [key]: cleaned }));
     setMarked((prev) => ({ ...prev, [key]: false }));
     goToNext();
   };
 
   const handleSaveAndMarkForReview = () => {
     const key = String(currentQuestion.id);
-    setAnswers((prev) => ({ ...prev, [key]: selectedOption }));
+    const cleaned = selectedOption !== null && selectedOption.trim() !== '' ? selectedOption.trim() : null; setAnswers((prev) => ({ ...prev, [key]: cleaned }));
     setMarked((prev) => ({ ...prev, [key]: true }));
     goToNext();
   };
@@ -513,7 +513,7 @@ export const CBTExamInterface: React.FC<CBTExamInterfaceProps> = ({
               </div>
             )}
 
-            <div className="space-y-3 max-w-3xl">
+            {isNumericalQuestion(currentQuestion) ? (<div className="max-w-md space-y-3"><div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold">Numerical Value Question</div><input type="text" inputMode="decimal" value={selectedOption ?? ""} onChange={(e) => { const v = e.target.value; if (v === "" || /^-?\d*\.?\d*$/.test(v)) { setSelectedOption(v === "" ? null : v); } }} placeholder="Enter your numerical answer" className="w-full px-4 py-3 rounded-xl border-2 border-slate-300 focus:border-blue-600 focus:outline-none text-lg font-bold text-slate-900 bg-white" /><p className="text-xs text-slate-500">Type an integer or decimal value (e.g., 42, -5, or 2.5). Leave blank to keep unattempted.</p></div>) : (<div className="space-y-3 max-w-3xl">
               {(['A', 'B', 'C', 'D'] as OptionKey[]).map((key) => {
                 const isSelected = selectedOption === key;
                 return (
@@ -537,12 +537,12 @@ export const CBTExamInterface: React.FC<CBTExamInterfaceProps> = ({
                       {key}
                     </span>
                     <div className="text-sm sm:text-base text-slate-800 pt-0.5">
-                      <MathText text={currentQuestion.options[key]} />
+                      <MathText text={currentQuestion.options?.[key] ?? ''} />
                     </div>
                   </button>
                 );
               })}
-            </div>
+            </div>)}
           </div>
 
           <div className="px-4 sm:px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
@@ -652,7 +652,7 @@ export const CBTExamInterface: React.FC<CBTExamInterfaceProps> = ({
                   </button>
                 );
               })}
-            </div>
+            </div>)}
           </div>
 
           <div className="p-4 border-t border-slate-200 bg-white">

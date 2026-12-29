@@ -2,6 +2,7 @@ export type ExamType = 'JEE' | 'NEET';
 export type TargetClass = '11th' | '12th' | 'Both';
 export type StudentClass = '11th' | '12th' | 'Admin';
 export type OptionKey = 'A' | 'B' | 'C' | 'D';
+export type QuestionType = 'mcq' | 'numerical';
 export type UserRole = 'student' | 'admin';
 
 export interface MarkingScheme {
@@ -13,9 +14,12 @@ export interface MarkingScheme {
 export interface QuestionItem {
   id: number;
   subject: string;
+  type?: QuestionType;
   question: string;
-  options: Record<OptionKey, string>;
-  correct_option: OptionKey;
+  options?: Record<OptionKey, string>;
+  correct_option?: OptionKey;
+  correct_answer?: string;
+  tolerance?: number;
   explanation?: string;
   image_url?: string;
 }
@@ -67,7 +71,7 @@ export interface AttemptRecord {
   id: string;
   test_id: string;
   student_id: string;
-  answers: Record<string, OptionKey | null>;
+  answers: Record<string, string | null>;
   subject_scores: Record<string, SubjectScoreBreakdown>;
   total_score: number;
   max_marks: number;

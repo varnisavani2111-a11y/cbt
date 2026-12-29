@@ -308,7 +308,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         {ex === 'ALL' ? 'All Exams' : ex}
                       </button>
                     ))}
-                  </div>
+                  </div>)}
 
                   <div className="inline-flex rounded-xl bg-slate-100 p-1">
                     {(['ALL', '11th', '12th'] as const).map((cls) => (
@@ -323,7 +323,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         {cls === 'ALL' ? 'All Classes' : `Class ${cls}`}
                       </button>
                     ))}
-                  </div>
+                  </div>)}
 
                   <select
                     value={testFilter}
@@ -595,7 +595,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <div className="text-sm text-slate-900 font-medium">
                     <MathText text={validation.data.questions[0].question} />
                   </div>
-                  <div className="grid grid-cols-2 gap-2 text-xs pt-1">
+                  {validation.data.questions[0].type === "numerical" || !validation.data.questions[0].options ? (<div className="p-2.5 rounded-lg border bg-emerald-50 border-emerald-300 text-emerald-900 text-xs font-bold">Numerical Answer: {validation.data.questions[0].correct_answer}</div>) : (<div className="grid grid-cols-2 gap-2 text-xs pt-1">
                     {(['A', 'B', 'C', 'D'] as const).map((k) => (
                       <div
                         key={k}
@@ -605,10 +605,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             : 'bg-white border-slate-200 text-slate-700'
                         }`}
                       >
-                        {k}. <MathText text={validation.data!.questions[0].options[k]} />
+                        {k}. <MathText text={validation.data!.questions[0].options?.[k] ?? ''} />
                       </div>
                     ))}
-                  </div>
+                  </div>)}
                 </div>
 
                 <button

@@ -1,4 +1,20 @@
-import { AttemptRecord, OptionKey, SubjectScoreBreakdown, TestRecord } from '../types/cbt';
+import { AttemptRecord, QuestionItem, SubjectScoreBreakdown, TestRecord } from '../types/cbt';
+
+export function isNumericalQuestion(q: QuestionItem): boolean {
+  return q.type === 'numerical' || (!q.options && q.correct_answer !== undefined);
+}
+
+export function isAnswerCorrect(q: QuestionItem, chosen: string | null): boolean {
+  if (chosen === null || chosen === undefined || String(chosen).trim() === '') return false;
+  if (isNumericalQuestion(q)) {
+    const userNum = Number(String(chosen).trim());
+    const correctNum = Number(String(q.correct_answer ?? '').trim());
+    if (!Number.isFinite(userNum) || !Number.isFinite(correctNum)) return false;
+    const tol = typeof q.tolerance === 'number' && Number.isFinite(q.tolerance) && q.tolerance >= 0 ? q.tolerance : 0.01;
+    return Math.abs(userNum - correctNum) <= tol;
+  }
+  return String(chosen).trim().toUpperCase() === q.correct_option;
+}
 
 export interface ScoreComputation {
   total_score: number;
@@ -12,7 +28,7 @@ export interface ScoreComputation {
 
 export function computeExamScore(
   test: TestRecord,
-  answers: Record<string, OptionKey | null>
+  answers: Record<string, string | null>
 ): ScoreComputation {
   const { correct: plusMarks, incorrect: minusMarks, unattempted: zeroMarks } = test.marking_scheme;
 
@@ -38,13 +54,14 @@ export function computeExamScore(
     subj.total += 1;
     subj.max_marks += plusMarks;
 
-    const chosen = answers[String(q.id)] ?? null;
-    if (!chosen) {
+    const rawChosen = answers[String(q.id)] ?? null;
+    const chosen = rawChosen !== null && String(rawChosen).trim() !== '' ? String(rawChosen).trim() : null;
+    if (chosen === null) {
       unattemptedCount += 1;
       subj.unattempted += 1;
       totalScore += zeroMarks;
       subj.score += zeroMarks;
-    } else if (chosen === q.correct_option) {
+    } else if (isAnswerCorrect(q, chosen)) {
       correctCount += 1;
       subj.correct += 1;
       totalScore += plusMarks;
